@@ -3,24 +3,221 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Цветение — звуковой прототип</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Цветение — макет интерфейса</title>
+    <link rel="stylesheet" href="interface.css">
     <script defer src="audio.js"></script>
     <script defer src="patterns.js"></script>
     <script defer src="transport.js"></script>
-    <script defer src="script.js"></script>
+    <script defer src="garden.js"></script>
+    <script defer src="interface.js"></script>
+    <script defer src="patch.js"></script>
   </head>
   <body>
-    <main class="preview" aria-labelledby="title">
-      <p class="preview__label">Звуковой прототип</p>
-      <h1 id="title">Цветение</h1>
-      <p class="preview__details" id="preview-details"></p>
-      <button id="transport" type="button">Запустить</button>
-      <div class="position">
-        <p id="phase" role="status">Готово к запуску</p>
-        <span id="bar" aria-hidden="true"></span>
-      </div>
-      <progress id="progress" value="0" aria-label="Ход композиции"></progress>
+    <canvas class="garden" aria-hidden="true"></canvas>
+    <main class="instrument" aria-labelledby="title">
+      <header class="plate">
+        <svg class="plate__shape" viewBox="0 0 401 209" preserveAspectRatio="none" aria-hidden="true">
+          <image href="images/interface.svg" width="401" height="209"/>
+        </svg>
+        <h1 id="title">Цветение</h1>
+        <button class="play" type="button" aria-label="Запустить" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="play__triangle" d="M6 3.8a1 1 0 0 1 1.5-.86l13 8.2a1 1 0 0 1 0 1.72l-13 8.2A1 1 0 0 1 6 20.2z"/>
+            <path class="play__bars" d="M6 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm9 0h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/>
+          </svg>
+        </button>
+        <p class="playback-error" role="status" hidden></p>
+      </header>
+
+      <svg class="patch-cables" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
+        <g class="cable cable--control">
+          <g data-from="loop" data-to="smoothing">
+            <path d="M217 286 C217 328 217 370 217 412"/>
+            <circle cx="217" cy="286" r="8"/><circle cx="217" cy="412" r="8"/>
+          </g>
+          <g data-from="smoothing" data-to="flowers">
+            <path d="M335 445 C384 447 381 371 427 371"/>
+            <circle cx="335" cy="445" r="8"/><circle cx="427" cy="371" r="8"/>
+          </g>
+          <g data-from="smoothing" data-to="dew">
+            <path d="M335 490 C385 490 406 554 456 554"/>
+            <circle cx="335" cy="490" r="8"/><circle cx="456" cy="554" r="8"/>
+          </g>
+        </g>
+        <g class="cable cable--output">
+          <g data-from="smoothing" data-to="tempo">
+            <path class="cable__dashed" d="M217 516 C217 590 217 666 217 740"/>
+            <circle cx="217" cy="516" r="8"/><circle cx="217" cy="740" r="8"/>
+          </g>
+          <g data-from="effects" data-to="volume">
+            <path d="M1194 437 C1221 417 1233 457 1260 437"/>
+            <circle cx="1194" cy="437" r="8"/><circle cx="1260" cy="437" r="8"/>
+          </g>
+          <g data-from="volume" data-to="pan">
+            <path d="M1405 598 C1388 612 1422 613 1405 626"/>
+            <circle cx="1405" cy="598" r="8"/><circle cx="1405" cy="626" r="8"/>
+          </g>
+        </g>
+        <g class="cable cable--flowers" data-from="flowers" data-to="effects">
+          <path d="M817 371 C853 371 868 406 900 406"/>
+          <circle cx="817" cy="371" r="7.8"/><circle cx="900" cy="406" r="7.8"/>
+        </g>
+        <g class="cable cable--dew" data-from="dew" data-to="effects">
+          <path d="M820 554 C873 555 851 478 900 478"/>
+          <circle cx="820" cy="554" r="7.8"/><circle cx="900" cy="478" r="7.8"/>
+        </g>
+        <g class="cable cable--birds" data-from="birds" data-to="effects">
+          <path d="M820 726 C915 724 813 549 900 549"/>
+          <circle cx="820" cy="726" r="7.8"/><circle cx="900" cy="549" r="7.8"/>
+        </g>
+        <g class="cable cable--rain" data-from="rain" data-to="volume">
+          <path d="M1528 90 C1530 152 1494 188 1505 243"/>
+          <circle cx="1528" cy="90" r="7.8"/><circle cx="1505" cy="243" r="7.8"/>
+        </g>
+      </svg>
+
+      <section class="module module--rain" data-node="rain" aria-labelledby="rain-title">
+        <h2 id="rain-title">Дождь</h2>
+        <button class="switch" type="button" role="switch" aria-label="Дождь" aria-checked="false" data-setting="rain"></button>
+      </section>
+
+      <section class="module module--loop" data-node="loop" aria-labelledby="loop-title">
+        <h2 id="loop-title">Цикл</h2>
+        <button class="switch" type="button" role="switch" aria-label="Цикл" aria-checked="true" data-setting="loop"></button>
+      </section>
+
+      <section class="module module--smoothing" data-node="smoothing" aria-labelledby="smoothing-title">
+        <div class="module__heading"><h2 id="smoothing-title">Плавность</h2></div>
+        <label class="fader" style="--level: 48%">
+          <span class="fader__fill" aria-hidden="true"></span>
+          <input type="range" aria-labelledby="smoothing-title" data-setting="smoothing" value="48">
+        </label>
+      </section>
+
+      <section class="module module--tempo" data-node="tempo" aria-labelledby="tempo-title">
+        <div class="module__heading">
+          <h2 id="tempo-title">Темп</h2>
+          <output class="tempo-value" for="tempo-slider">76 BPM</output>
+        </div>
+        <label class="fader" style="--level: 40%">
+          <span class="fader__fill" aria-hidden="true"></span>
+          <input id="tempo-slider" type="range" aria-labelledby="tempo-title" title="Вступает со следующего такта" data-setting="tempo" min="44" max="124" value="76">
+        </label>
+      </section>
+
+      <section class="module module--track module--flowers" data-node="flowers" aria-labelledby="flowers-title">
+        <div class="module__heading">
+          <h2 id="flowers-title">Цветы</h2>
+          <div class="track-actions">
+            <button class="pattern-reset" type="button" aria-label="Вернуть исходный рисунок всех дорожек" disabled>Сброс</button>
+            <button class="shuffle" type="button" aria-label="Вариация ритма цветов в текущей фазе" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c6 0 6 12 12 12h3m-4-3 4 3-4 3M3 18h3c1.8 0 3-1.1 4.1-2.8m3.8-6.4C15 7.1 16.2 6 18 6h3m-4-3 4 3-4 3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="steps" role="group" aria-label="Шаги цветов" title="Правки действуют в текущей фазе" data-voice="flowers"></div>
+        <div class="live-melody" role="group" aria-label="Ручная мелодия" title="Сыграй поверх сада на клавишах A S D F G H J K в любой раскладке">
+          <span class="live-melody__label">Вручную</span>
+          <div class="live-melody__keys">
+            <button type="button" data-key="KeyA" data-note="62" aria-label="Ре, клавиша A" disabled>A</button>
+            <button type="button" data-key="KeyS" data-note="65" aria-label="Фа, клавиша S" disabled>S</button>
+            <button type="button" data-key="KeyD" data-note="67" aria-label="Соль, клавиша D" disabled>D</button>
+            <button type="button" data-key="KeyF" data-note="69" aria-label="Ля, клавиша F" disabled>F</button>
+            <button type="button" data-key="KeyG" data-note="72" aria-label="До, клавиша G" disabled>G</button>
+            <button type="button" data-key="KeyH" data-note="74" aria-label="Верхнее ре, клавиша H" disabled>H</button>
+            <button type="button" data-key="KeyJ" data-note="77" aria-label="Верхнее фа, клавиша J" disabled>J</button>
+            <button type="button" data-key="KeyK" data-note="81" aria-label="Верхнее ля, клавиша K" disabled>K</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="module module--track module--dew" data-node="dew" aria-labelledby="dew-title">
+        <h2 id="dew-title">Роса</h2>
+        <div class="steps" role="group" aria-label="Шаги росы" title="Правки действуют в текущей фазе" data-voice="dew"></div>
+      </section>
+
+      <section class="module module--track module--birds" data-node="birds" aria-labelledby="birds-title">
+        <h2 id="birds-title">Птицы</h2>
+        <div class="steps" role="group" aria-label="Шаги птиц" title="Правки действуют в текущей фазе" data-voice="birds"></div>
+      </section>
+
+      <section class="module module--effects" data-node="effects" aria-labelledby="effects-title">
+        <h2 id="effects-title">Эффекты</h2>
+        <div class="knobs">
+          <label class="knob">Реверб
+            <span class="fader" style="--level: 52%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" data-setting="reverb" value="52">
+            </span>
+          </label>
+          <label class="knob">Эхо
+            <span class="fader" style="--level: 40%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" data-setting="echo" value="40">
+            </span>
+          </label>
+          <label class="knob">Хорус
+            <span class="fader" style="--level: 0%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Хорус птиц" data-setting="chorus" value="0">
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="module module--volume" data-node="volume" aria-labelledby="volume-title">
+        <h2 id="volume-title">Громкость</h2>
+        <div class="knobs">
+          <label class="knob">Цветы
+            <span class="fader" style="--level: 76%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Громкость цветов" data-setting="flowersVolume" value="76">
+            </span>
+          </label>
+          <label class="knob">Роса
+            <span class="fader" style="--level: 67%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Громкость росы" data-setting="dewVolume" value="67">
+            </span>
+          </label>
+          <label class="knob">Птицы
+            <span class="fader" style="--level: 80%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Громкость птиц" data-setting="birdsVolume" value="80">
+            </span>
+          </label>
+          <label class="knob">Дождь
+            <span class="fader" style="--level: 35%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Громкость дождя" data-setting="rainVolume" value="35">
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="module module--pan" data-node="pan" aria-labelledby="pan-title">
+        <h2 id="pan-title">Панорама</h2>
+        <div class="knobs">
+          <label class="knob">Цветы
+            <span class="fader" style="--level: 40%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Панорама цветов" data-setting="flowersPan" min="-100" max="100" value="-20">
+            </span>
+          </label>
+          <label class="knob">Роса
+            <span class="fader" style="--level: 64.5%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Панорама росы" data-setting="dewPan" min="-100" max="100" value="29">
+            </span>
+          </label>
+          <label class="knob">Птицы
+            <span class="fader" style="--level: 29%">
+              <span class="fader__fill" aria-hidden="true"></span>
+              <input type="range" aria-label="Панорама птиц" data-setting="birdsPan" min="-100" max="100" value="-42">
+            </span>
+          </label>
+        </div>
+      </section>
     </main>
   </body>
 </html>
