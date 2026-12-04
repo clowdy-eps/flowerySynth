@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background-color: #170d13;
+  color: #fff3f6;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  background-image: linear-gradient(#170d1355, #170d13b8), url("images/flower.png");
+  background-position: center;
+  background-size: cover;
+}
+
+.preview {
+  width: min(100%, 28rem);
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid #fff3f64d;
+  border-radius: 1.25rem;
+  background: #210f1ada;
+}
+
+.preview__label,
+.preview__details {
+  margin: 0;
+  color: #f0cdd9;
+}
+
+h1 {
+  margin: 0.3em 0 0.2em;
+  font-family: Georgia, serif;
+  font-size: clamp(2.6rem, 11vw, 4.5rem);
+  font-weight: normal;
+  line-height: 1;
+}
+
+button {
+  margin: 1.65rem 0;
+  padding: 0.65rem 1.25rem;
+  border: 0;
+  border-radius: 2rem;
+  background: #f4adc9;
+  color: #2d0b1a;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #fff3f6;
+  outline-offset: 4px;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.position {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.position p {
+  margin: 0;
+}
+
+#bar {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: #f0cdd9;
+}
+
+progress {
+  width: 100%;
+  height: 0.65rem;
+  margin-top: 0.5rem;
+  accent-color: #f4adc9;
+}
